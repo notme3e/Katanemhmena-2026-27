@@ -1,0 +1,17 @@
+services:
+  mariadb:
+    image: mariadb:latest
+    container_name: petcare-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: petcaredb
+      MARIADB_USER: petcare_user
+      MARIADB_PASSWORD: ${DB_PASSWORD:-petcare_password}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    ports:
+      - "3306:3306"
+    volumes:
+      - petcare_mariadb_data:/var/lib/mysql
+
+volumes:
+  petcare_mariadb_data:

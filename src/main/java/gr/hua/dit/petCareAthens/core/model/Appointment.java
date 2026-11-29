@@ -15,7 +15,7 @@ import java.time.Instant;
         @Index(name = "idx_appointment_owner", columnList = "owner_id"),
         @Index(name = "idx_appointment_vet", columnList = "vet_id"),
         @Index(name = "idx_appointment_pet", columnList = "pet_id"),
-        @Index(name = "idx_appointment_date", columnList = "date"),
+        @Index(name = "idx_appointment_date", columnList = "appointment_date"),
         @Index(name = "idx_appointment_queued_at", columnList = "queued_at")
 })
 

@@ -1,6 +1,7 @@
 package gr.hua.dit.petCareAthens.core.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -40,9 +41,8 @@ public final class Pet {
     private PetType petType;
 
     @NotNull
-    @NotBlank
-    @Size(max = 3)
-    @Column(name = "age", nullable = false, length = 3)
+    @Min(0)
+    @Column(name = "age", nullable = false)
     private int age;
 
     @NotNull

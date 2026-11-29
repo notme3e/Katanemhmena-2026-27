@@ -11,7 +11,7 @@ import java.util.Optional;
 @Repository
 public interface PersonRepository extends JpaRepository<Person, Long> {
 
-    List<Person> findAllByType(PersonType type);
+    List<Person> findAllByPersonType(PersonType type);
 
     Optional<Person> findByEmailIgnoreCase(final String email);
 
