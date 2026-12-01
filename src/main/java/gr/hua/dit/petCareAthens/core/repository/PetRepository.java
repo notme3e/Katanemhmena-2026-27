@@ -11,11 +11,9 @@ import java.util.Optional;
 @Repository
 public interface PetRepository extends JpaRepository<Pet, Long> {
 
-    List<Pet> findAllByType(PetType type);
+    List<Pet> findAllByPetType(PetType petType);
 
     List<Pet> findAllByOwner_Id(Long ownerId);
-
-    Optional<Pet> findFirstByOrderByCreatedAtDesc();
 
     boolean existsByPetIdIgnoreCase(final String petId);
 }
