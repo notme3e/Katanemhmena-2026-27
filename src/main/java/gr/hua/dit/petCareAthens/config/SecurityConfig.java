@@ -11,12 +11,8 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -32,21 +28,20 @@ public class SecurityConfig {
     @Order(1)
     public SecurityFilterChain apiChain(final HttpSecurity http) throws Exception {
         http
-            .securityMatcher("/api/**")
-            .csrf(csrf -> csrf.disable())
-            .sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/public/**").permitAll()
-                .anyRequest().authenticated()
-            )
-            // Προσωρινά httpBasic για εύκολο έλεγχο 401/403 με curl/Postman μέχρι να μπει JWT
-            .httpBasic(basic -> {})
-            .exceptionHandling(ex -> ex
-                .authenticationEntryPoint(apiAuthenticationEntryPoint())
-                .accessDeniedHandler(apiAccessDeniedHandler())
-            );
+                .securityMatcher("/api/**")
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/**", "/api/public/**").permitAll()
+                        .anyRequest().authenticated()
+                )
+                // TODO: Προσθήκη JWT OncePerRequestFilter για το stateless API
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(apiAuthenticationEntryPoint())
+                        .accessDeniedHandler(apiAccessDeniedHandler())
+                );
 
         return http.build();
     }
@@ -55,19 +50,32 @@ public class SecurityConfig {
     @Order(2)
     public SecurityFilterChain uiChain(final HttpSecurity http) throws Exception {
         http
-            .securityMatcher("/**")
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/",
-                    "/login",
-                    "/register",
-                    "/v3/api-docs/**",
-                    "/swagger-ui/**",
-                    "/swagger-ui.html"
-                ).permitAll()
-                .anyRequest().authenticated()
-            )
-            .httpBasic(basic -> {});
+                .securityMatcher("/**")
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/",
+                                "/login",
+                                "/register",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
+                        .anyRequest().authenticated()
+                )
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .defaultSuccessUrl("/profile", true)
+                        .failureUrl("/login?error")
+                        .permitAll()
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .deleteCookies("JSESSIONID")
+                        .invalidateHttpSession(true)
+                        .permitAll()
+                );
 
         return http.build();
     }
@@ -75,24 +83,6 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    // ΠΡΟΣΩΡΙΝΟ: Μέχρι να συνδεθεί το ApplicationUserDetailsService με το PersonRepository
-    @Bean
-    public UserDetailsService tempUserDetailsService(final PasswordEncoder encoder) {
-        UserDetails owner = User.builder()
-            .username("owner@petcare.gr")
-            .password(encoder.encode("1234"))
-            .roles("OWNER") // αντιστοιχεί στο PersonType.OWNER
-            .build();
-
-        UserDetails vet = User.builder()
-            .username("vet@petcare.gr")
-            .password(encoder.encode("1234"))
-            .roles("VET") // αντιστοιχεί στο PersonType.VET
-            .build();
-
-        return new InMemoryUserDetailsManager(owner, vet);
     }
 
     @Bean
@@ -107,10 +97,10 @@ public class SecurityConfig {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.getWriter().write(mapper.writeValueAsString(Map.of(
-                "timestamp", Instant.now().toString(),
-                "status", 401,
-                "error", "Unauthorized",
-                "message", "Authentication required"
+                    "timestamp", Instant.now().toString(),
+                    "status", 401,
+                    "error", "Unauthorized",
+                    "message", "Authentication required"
             )));
         };
     }
@@ -122,10 +112,10 @@ public class SecurityConfig {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.getWriter().write(mapper.writeValueAsString(Map.of(
-                "timestamp", Instant.now().toString(),
-                "status", 403,
-                "error", "Forbidden",
-                "message", "Access denied"
+                    "timestamp", Instant.now().toString(),
+                    "status", 403,
+                    "error", "Forbidden",
+                    "message", "Access denied"
             )));
         };
     }
