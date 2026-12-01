@@ -19,7 +19,7 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
 
     boolean existsByEmailIgnoreCase(final String email);
 
-    boolean existsByPhoneNumber(final String phoneNumber);
+    boolean existsByPhone(final String phone);
 
     boolean existsByPersonIdIgnoreCase(final String personId);
 }
