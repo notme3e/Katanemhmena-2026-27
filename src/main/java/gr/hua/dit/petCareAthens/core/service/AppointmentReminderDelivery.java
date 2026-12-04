@@ -1,4 +1,4 @@
 package gr.hua.dit.petCareAthens.core.service;
 
-public class OwnerSevice {
+public class AppointmentReminderDelivery {
 }
