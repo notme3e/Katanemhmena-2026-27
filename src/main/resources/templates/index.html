@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="el" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Pet Care Athens</title>
+</head>
+<body>
+<h1>Pet Care Athens</h1>
+<p>Καλώς ήρθατε στην πλατφόρμα φροντίδας κατοικιδίων.</p>
+
+<div th:if="${currentUser != null}">
+    <p>Συνδεδεμένος ως: <strong th:text="${currentUser.email()}"></strong> (<span th:text="${currentUser.type()}"></span>)</p>
+    <a th:href="@{/profile}">Το προφίλ μου</a>
+    <form th:action="@{/logout}" method="post" style="display:inline;">
+        <button type="submit">Αποσύνδεση</button>
+    </form>
+</div>
+
+<div th:if="${currentUser == null}">
+    <a th:href="@{/login}">Σύνδεση</a> |
+    <a th:href="@{/register}">Εγγραφή</a>
+</div>
+</body>
+</html>
